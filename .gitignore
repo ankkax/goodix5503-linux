@@ -1,0 +1,12 @@
+*.o
+__pycache__/
+*.pyc
+# never commit recorded fingerprint data
+dataset/
+captures/
+*.u16
+*.u8
+*.pgm
+*.variant
+frame*.bin
+bg*.bin

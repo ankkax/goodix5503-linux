@@ -1,0 +1,65 @@
+diff --git i/libfprint/fprint-list-udev-hwdb.c w/libfprint/fprint-list-udev-hwdb.c
+index 539f3e6..b0f034f 100644
+--- i/libfprint/fprint-list-udev-hwdb.c
++++ w/libfprint/fprint-list-udev-hwdb.c
+@@ -173,7 +173,6 @@ static const FpIdEntry allowlist_id_table[] = {
+   { .vid = 0x27c6, .pid = 0x538c },
+   { .vid = 0x27c6, .pid = 0x538d },
+   { .vid = 0x27c6, .pid = 0x5395 },
+-  { .vid = 0x27c6, .pid = 0x5503 },
+   { .vid = 0x27c6, .pid = 0x550a },
+   { .vid = 0x27c6, .pid = 0x550c },
+   { .vid = 0x27c6, .pid = 0x5584 },
+diff --git i/libfprint/meson.build w/libfprint/meson.build
+index f11533c..9982287 100644
+--- i/libfprint/meson.build
++++ w/libfprint/meson.build
+@@ -139,6 +139,13 @@ driver_sources = {
+     'focaltech_moc' : files('drivers/focaltech_moc/focaltech_moc.c'),
+     'mafpmoc' : files('drivers/mafpmoc/mafpmoc.c'),
+     'secugen' : files('drivers/secugen.c'),
++    'goodix5503' : files(
++        'drivers/goodix5503/goodix5503.c',
++        'drivers/goodix5503/gx5503-image.c',
++        'drivers/goodix5503/gx5503-match.cpp',
++        'drivers/goodix5503/gx5503-proto.c',
++        'drivers/goodix5503/gx5503-tls.c',
++    ),
+ }
+ 
+ helper_sources = {
+@@ -146,6 +153,7 @@ helper_sources = {
+     'aesx660': files('drivers/aesx660.c'),
+     'aes3k': files('drivers/aes3k.c'),
+     'openssl': files(),
++    'opencv': files(),
+     'pixman': files(),
+     'udev': files(),
+     'virtual': files('drivers/virtual-device-listener.c'),
+diff --git i/meson.build w/meson.build
+index ab09dc1..a5c946d 100644
+--- i/meson.build
++++ w/meson.build
+@@ -147,6 +147,7 @@ drivers_info = {
+     'focaltech_moc': {},
+     'mafpmoc': {},
+     'secugen': {},
++    'goodix5503': { 'helper': ['openssl', 'opencv'] },
+ 
+     # SPI driver (non-optional if SPI is available)
+     'elanspi': { 'spi': true, 'helper': ['udev'], 'optional': not have_spi },
+@@ -243,6 +244,14 @@ foreach i : driver_helpers
+         endif
+ 
+         optional_deps += openssl_dep
++    elif i == 'opencv'
++        # SIFT keypoint matching for sensors too small for minutiae
++        opencv_dep = dependency('opencv4', 'opencv5', version: '>= 4.5.0', required: false)
++        if not opencv_dep.found()
++            error('OpenCV is required for @0@ and possibly others'.format(driver))
++        endif
++
++        optional_deps += opencv_dep
+     elif i == 'udev'
+         install_udev_rules = true
+ 
