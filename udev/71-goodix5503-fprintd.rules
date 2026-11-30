@@ -1,0 +1,9 @@
+# Goodix 27c6:5503 fingerprint sensor: restart fprintd when the sensor appears.
+#
+# The sensor loses power during suspend and comes back as a new USB device on
+# resume. An fprintd that was (re)started while that was happening, as
+# resume hooks do, is left without a usable sensor for as long as it runs, and
+# fingerprint login reports "not available". Restarting fprintd once the
+# sensor is there fixes that. try-restart does nothing if fprintd is not
+# running; it is started on demand and then finds the sensor anyway.
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="27c6", ATTR{idProduct}=="5503", RUN+="/usr/bin/systemctl --no-block try-restart fprintd.service"

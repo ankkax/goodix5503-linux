@@ -8,6 +8,8 @@ set -euo pipefail
 (( EUID != 0 )) || { echo "Run this as your normal user; it asks for sudo." >&2; exit 1; }
 
 sudo rm -f /etc/systemd/system/fprintd.service.d/goodix5503.conf
+sudo rm -f /etc/udev/rules.d/71-goodix5503-fprintd.rules
+sudo udevadm control --reload 2>/dev/null || true
 sudo rmdir /etc/systemd/system/fprintd.service.d 2>/dev/null || true
 sudo systemctl daemon-reload
 sudo systemctl stop fprintd.service 2>/dev/null || true

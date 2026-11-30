@@ -99,6 +99,21 @@ What remains: a finger resting on the sensor when fprintd has just started,
 showing a part of the finger that was not enrolled, is not noticed until it is
 lifted and put down again.
 
+## Suspend and resume
+
+The sensor loses power while the laptop is suspended and comes back as a new
+USB device on resume. An fprintd that is started or restarted in that moment
+(resume hooks commonly restart it) ends up without a usable sensor for as long
+as it runs: every fingerprint attempt fails with "cannot retrieve
+authentication info", which lock screens show as the reader being unavailable.
+An fprintd started a moment later is fine.
+
+`udev/71-goodix5503-fprintd.rules` therefore restarts fprintd whenever the
+sensor appears (`try-restart`, so nothing happens if fprintd is not running;
+it is started on demand and then finds the sensor anyway). Seen on a ThinkPad
+20YG with deep suspend: without the rule, nine failed attempts over 15 seconds
+after resume; with it, unlocked by fingerprint two seconds after resume.
+
 ## Matching
 
 Counting matched keypoints alone is not enough at this size. The SIGFM matcher

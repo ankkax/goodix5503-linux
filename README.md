@@ -61,12 +61,13 @@ Details per distribution, and the manual steps: [docs/DISTROS.md](docs/DISTROS.m
 A fingerprint cannot unlock an encrypted disk at boot; that prompt always
 needs the passphrase.
 
-`install.sh` installs exactly two things:
+`install.sh` installs exactly three things:
 
 | Path | What |
 |---|---|
 | `/opt/goodix5503/lib/libfprint-2.so.2*` | libfprint (all its usual drivers) plus this one |
 | `/etc/systemd/system/fprintd.service.d/goodix5503.conf` | makes fprintd, and only fprintd, load it |
+| `/etc/udev/rules.d/71-goodix5503-fprintd.rules` | restarts fprintd when the sensor reappears after suspend |
 
 The system's libfprint package stays as it is, so system updates neither
 break the driver nor get broken by it.

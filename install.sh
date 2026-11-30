@@ -8,6 +8,9 @@
 # What it installs:
 #   /opt/goodix5503/lib/libfprint-2.so.2*                    the library
 #   /etc/systemd/system/fprintd.service.d/goodix5503.conf    points fprintd at it
+#   /etc/udev/rules.d/71-goodix5503-fprintd.rules            restarts fprintd when
+#                                                            the sensor reappears
+#                                                            (after suspend)
 # No package is replaced. ./uninstall.sh removes both again.
 set -euo pipefail
 
@@ -15,6 +18,7 @@ LIBFPRINT_URL=https://gitlab.freedesktop.org/libfprint/libfprint.git
 LIBFPRINT_COMMIT=6f9479c3d55f847c1b3769f28ceb99227f9858cf   # 1.94.100, 2026-09-02
 PREFIX=/opt/goodix5503
 DROPIN=/etc/systemd/system/fprintd.service.d/goodix5503.conf
+UDEV_RULE=/etc/udev/rules.d/71-goodix5503-fprintd.rules
 
 here=$(dirname "$(readlink -f "$0")")
 build_only=0
@@ -165,6 +169,9 @@ if command -v selinuxenabled >/dev/null && selinuxenabled; then
     echo "fprintd may be denied access to $PREFIX/lib."
   fi
 fi
+
+sudo install -m 644 -o root -g root "$here/udev/71-goodix5503-fprintd.rules" "$UDEV_RULE"
+sudo udevadm control --reload
 
 sudo systemctl daemon-reload
 sudo systemctl stop fprintd.service 2>/dev/null || true

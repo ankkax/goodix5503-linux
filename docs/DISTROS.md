@@ -128,6 +128,11 @@ sudo ln -sfn libfprint-2.so.2.0.0 /opt/goodix5503/lib/libfprint-2.so.2
 sudo mkdir -p /etc/systemd/system/fprintd.service.d
 printf '[Service]\nEnvironment=LD_LIBRARY_PATH=/opt/goodix5503/lib\n' |
   sudo tee /etc/systemd/system/fprintd.service.d/goodix5503.conf
+
+# restart fprintd when the sensor reappears after suspend
+sudo install -m 644 /path/to/goodix5503-linux/udev/71-goodix5503-fprintd.rules /etc/udev/rules.d/
+sudo udevadm control --reload
+
 sudo systemctl daemon-reload
 sudo systemctl stop fprintd
 
