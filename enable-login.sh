@@ -35,7 +35,9 @@ echo "Recognised."
 sudo -v
 
 omarchy_setup=/usr/share/omarchy/bin/omarchy-setup-security-fingerprint
-omarchy_lock="${OMARCHY_PATH:-/usr/share/omarchy}/bin/omarchy-apply-lock"
+# omarchy-apply-lock needs OMARCHY_PATH; it is missing under sudo or a bare shell.
+export OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}
+omarchy_lock="$OMARCHY_PATH/bin/omarchy-apply-lock"
 
 if [[ -r $omarchy_setup && -r $omarchy_lock ]]; then
   # Omarchy: run its own PAM function, read from the installed script so that

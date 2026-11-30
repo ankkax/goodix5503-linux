@@ -30,8 +30,9 @@ sudo rm -rf -- "/var/lib/fprint/$user"
 
 # Omarchy's lock screen has its own fingerprint switch, tied to whether the
 # session's user has a fingerprint enrolled.
-if [[ $user == "$USER" ]] && command -v omarchy-apply-lock >/dev/null; then
-  omarchy-apply-lock >/dev/null 2>&1 || true
+export OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}
+if [[ $user == "$USER" && -x $OMARCHY_PATH/bin/omarchy-apply-lock ]]; then
+  "$OMARCHY_PATH/bin/omarchy-apply-lock" >/dev/null 2>&1 || true
 fi
 
 echo

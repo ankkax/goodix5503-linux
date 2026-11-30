@@ -42,6 +42,13 @@ If that prints a line (`Goodix FingerPrint Device`), yes.
 ```
 git clone https://github.com/ankkax/goodix5503-linux.git
 cd goodix5503-linux
+./setup.sh            # everything in one go: driver, finger, login
+```
+
+`setup.sh` runs the three steps below and skips any that is already done, so
+it is safe to run again. To run them one by one instead:
+
+```
 ./install.sh          # builds libfprint + driver, installs to /opt/goodix5503
 ./enroll.sh           # enroll a finger (20 to 30 touches; move the finger around)
 ./enable-login.sh     # use it for sudo and the desktop's password prompts
